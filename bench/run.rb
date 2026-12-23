@@ -35,7 +35,7 @@ end
 
 def measure(name, part, parts)
   region, extractor, naive = PAGES.fetch(name)
-  html = File.read("#{__dir__}/../test/fixtures/#{name}.html", encoding: "UTF-8")
+  html = File.read("#{__dir__}/../test/fixtures/#{name}.html", mode: "rb", encoding: "UTF-8")
   before = extractor.call(html)
   naive_before = naive.call(html)
   Mutations.each(html, region, part:, parts:).with_object(Hash.new(0)) do |(mutation, broken), tally|

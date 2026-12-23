@@ -21,7 +21,7 @@ Most scrapers fail in silence. The site changes a class name, and the scraper ke
 | | Changes | Silent errors |
 |---|---|---|
 | extract-verdict | 9,669 | **1** |
-| A usual scraper for the same pages ([`bench/naive.rb`](bench/naive.rb)) | 9,669 | 4,798 |
+| A usual scraper for the same pages ([`bench/naive.rb`](bench/naive.rb)) | 9,669 | 4,799 |
 
 I wrote both scrapers, so read the second row as an illustration of the usual style, not as a benchmark of other libraries.
 

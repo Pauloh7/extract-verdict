@@ -21,7 +21,7 @@ O [`bench/run.rb`](bench/run.rb) pega 8 páginas salvas e estraga um ponto por v
 | | Mudanças | Erros silenciosos |
 |---|---|---|
 | extract-verdict | 9.669 | **1** |
-| Um scraper comum para as mesmas páginas ([`bench/naive.rb`](bench/naive.rb)) | 9.669 | 4.798 |
+| Um scraper comum para as mesmas páginas ([`bench/naive.rb`](bench/naive.rb)) | 9.669 | 4.799 |
 
 Eu escrevi os dois, então a segunda linha ilustra o estilo comum; não é uma medição de outras bibliotecas.
 

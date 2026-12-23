@@ -4,7 +4,7 @@ require "minitest/autorun"
 require_relative "../lib/extract_verdict"
 
 module PageHelpers
-  def page(name) = File.read("#{__dir__}/fixtures/#{name}.html", encoding: "UTF-8")
+  def page(name) = File.read("#{__dir__}/fixtures/#{name}.html", mode: "rb", encoding: "UTF-8")
 
   # Changes a page and fails if the change did not happen, so that no test
   # passes just because its target is not on the page.
