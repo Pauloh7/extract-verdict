@@ -2,3 +2,5 @@
 /pkg/
 /.bundle/
 /vendor/
+failed-pages/
+report.md

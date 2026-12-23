@@ -21,7 +21,7 @@ module ExtractVerdict
 
     private
 
-    def result(verdict, items, reason) = Result.new(verdict:, items:, reason:)
+    def result(verdict, items, reason, details = {}) = Result.new(verdict:, items:, reason:, details:)
 
     def layout_changed!(message) = raise(LayoutChanged, message)
 

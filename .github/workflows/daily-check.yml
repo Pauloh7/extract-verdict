@@ -1,0 +1,55 @@
+name: Daily check
+
+on:
+  schedule:
+    - cron: "23 9 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency: daily-check
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.4"
+          bundler-cache: true
+      - name: Search the real sites
+        id: check
+        run: |
+          code=0
+          bundle exec ruby monitor/check.rb report.md failed-pages || code=$?
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          cat report.md >> "$GITHUB_STEP_SUMMARY"
+          exit $code
+      - name: Keep the pages that failed
+        if: failure() && steps.check.outputs.code == '4'
+        uses: actions/upload-artifact@v7
+        with:
+          name: failed-pages
+          path: failed-pages
+          if-no-files-found: ignore
+          retention-days: 30
+      # A page that could not be downloaded fails the run, but opens no issue:
+      # it says nothing about the layout.
+      - name: Open an issue, or comment on the open one
+        if: failure() && steps.check.outputs.code == '4'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title="A site changed"
+          { echo "The daily check found a page that is not what it was."; echo; cat report.md; echo; echo "Pages and log: $RUN_URL"; } > body.md
+          number=$(gh issue list --state open --author "app/github-actions" --json number,title --jq "map(select(.title == \"$title\"))[0].number // empty")
+          if [ -n "$number" ]; then
+            gh issue comment "$number" --body-file body.md
+          else
+            gh issue create --title "$title" --body-file body.md
+          fi

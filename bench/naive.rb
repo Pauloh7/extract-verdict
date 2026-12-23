@@ -15,6 +15,14 @@ module Naive
     end
   end
 
+  def pubmed(html)
+    Nokogiri::HTML5(html).css(".search-results-chunk article").map do |row|
+      link = row.at_css(".docsum-title")
+      { position: row.at_css(".position-number")&.text.to_i, pmid: row.at_css(".docsum-pmid")&.text, title: link&.text&.strip,
+        authors: row.at_css(".full-authors")&.text, journal: row.at_css(".full-journal-citation")&.text }
+    end
+  end
+
   def hacker_news(html)
     Nokogiri::HTML5(html).css("tr.athing").map do |row|
       details = row.next_element

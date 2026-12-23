@@ -10,6 +10,8 @@ require_relative "mutations"
 require_relative "naive"
 
 DEBIAN = ->(query) { ["#psearchres", ->(html) { ExtractVerdict::DebianPackages.call(html, query:) }, Naive.method(:debian)] }
+PUBMED_REGION = "#id_term, .search-results > .top-wrapper .results-amount, .search-results > section"
+PUBMED = ->(query) { [PUBMED_REGION, ->(html) { ExtractVerdict::PubMed.call(html, query:) }, Naive.method(:pubmed)] }
 
 PAGES = {
   "debian_nokogiri" => DEBIAN["nokogiri"],
@@ -19,6 +21,12 @@ PAGES = {
   "debian_virtual_package" => DEBIAN["bind9"],
   "debian_emacs" => DEBIAN["emacs"],
   "debian_python3_suppressed" => DEBIAN["python3"],
+  "pubmed_typo" => PUBMED["diabetis melitus treatment"],
+  "pubmed_ignored_term" => PUBMED["headache zzqqxxyy"],
+  "pubmed_citation_match" => PUBMED["Global burden of 369 diseases and injuries in 204 countries and territories"],
+  "pubmed_suggestion" => PUBMED["web scraping"],
+  "pubmed_two_results" => PUBMED["33069326 32015507"],
+  "pubmed_no_results" => PUBMED["zzqqxxyy"],
   "hacker_news" => ["#bigbox", ->(html) { ExtractVerdict::HackerNews.call(html) }, Naive.method(:hacker_news)]
 }.freeze
 
@@ -26,8 +34,9 @@ PAGES = {
 # :noticed   the extractor said something is wrong or missing
 # :silent    wrong data or a better verdict than the page deserves
 def outcome(before, after)
-  return :harmless if after == before || (after.items == before.items && after.verdict == before.verdict)
+  return :harmless if after.with(reason: nil) == before.with(reason: nil)
   return :noticed if %i[layout_changed refused].include?(after.verdict)
+  return :noticed if after.verdict == :query_changed && before.verdict != :query_changed
   return :noticed if before.verdict == :complete && after.verdict == :partial && (after.items - before.items).empty?
 
   :silent
