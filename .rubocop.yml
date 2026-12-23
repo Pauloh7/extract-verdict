@@ -1,0 +1,46 @@
+AllCops:
+  NewCops: enable
+  SuggestExtensions: false
+  TargetRubyVersion: 3.4
+
+Style/StringLiterals:
+  EnforcedStyle: double_quotes
+
+Layout/LineLength:
+  Max: 140
+
+Metrics/BlockLength:
+  Exclude: ["test/**/*", "bench/**/*", "*.gemspec"]
+
+Metrics/ClassLength:
+  Max: 140
+  Exclude: ["test/**/*"]
+
+Metrics/MethodLength:
+  Max: 16
+
+Metrics/AbcSize:
+  Max: 26
+  Exclude: ["test/**/*", "bench/**/*"]
+
+Metrics/CyclomaticComplexity:
+  Max: 9
+  Exclude: ["bench/**/*"]
+
+Metrics/PerceivedComplexity:
+  Max: 9
+  Exclude: ["bench/**/*"]
+
+Style/FormatStringToken:
+  EnforcedStyle: unannotated
+
+# The usual scraper in bench/naive.rb is written the usual way on purpose.
+Style/SafeNavigationChainLength:
+  Exclude: ["bench/naive.rb"]
+
+# The one-line comment at the top of each class says what it is for.
+Style/Documentation:
+  Exclude: ["test/**/*"]
+
+Layout/EndOfLine:
+  EnforcedStyle: lf

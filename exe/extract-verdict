@@ -1,0 +1,42 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require "json"
+require "net/http"
+require_relative "../lib/extract_verdict"
+
+USAGE = <<~TEXT
+  Usage:
+    extract-verdict debian QUERY [--file PAGE.html]
+    extract-verdict hacker-news [PAGE] [--file PAGE.html]
+
+  Prints JSON. Exit code: 0 complete or empty, 2 partial, 3 refused, 4 layout changed.
+TEXT
+EXIT_CODES = { complete: 0, empty: 0, partial: 2, refused: 3, layout_changed: 4 }.freeze
+
+def fetch(url)
+  response = Net::HTTP.get_response(URI(url), { "User-Agent" => "extract-verdict/0.1" })
+  abort "#{url} answered HTTP #{response.code}" unless response.is_a?(Net::HTTPOK)
+  response.body.force_encoding(Encoding::UTF_8)
+end
+
+file = ARGV.delete_at(ARGV.index("--file") + 1) if ARGV.include?("--file")
+ARGV.delete("--file")
+source, argument = ARGV
+
+extractor, options, url =
+  case source
+  when "debian"
+    abort USAGE unless argument
+    [ExtractVerdict::DebianPackages, { query: argument }, ExtractVerdict::DebianPackages.url(argument)]
+  when "hacker-news"
+    page = Integer(argument || "1", exception: false)
+    abort USAGE unless page&.positive?
+    [ExtractVerdict::HackerNews, { page: }, ExtractVerdict::HackerNews.url(page:)]
+  else
+    abort USAGE
+  end
+
+result = extractor.call(file ? File.read(file, encoding: "UTF-8") : fetch(url), **options)
+puts JSON.pretty_generate(result.to_h)
+exit EXIT_CODES.fetch(result.verdict)
